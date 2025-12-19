@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CSV File Processor</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
+        'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      min-height: 100vh;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      padding: 40px 20px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .container {
+      background: white;
+      border-radius: 16px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      padding: 50px;
+      max-width: 800px;
+      width: 100%;
+      text-align: center;
+    }
+
+    h1 {
+      color: #1e40af;
+      margin-bottom: 12px;
+      font-size: 2.5rem;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+    }
+
+    .description {
+      color: #64748b;
+      line-height: 1.8;
+      margin-bottom: 30px;
+      font-size: 1rem;
+    }
+
+    .file-input-wrapper {
+      position: relative;
+      margin: 30px 0;
+      display: flex;
+      justify-content: center;
+    }
+
+    input[type="file"] {
+      padding: 16px 24px;
+      border: 2px dashed #3b82f6;
+      border-radius: 12px;
+      background-color: #eff6ff;
+      cursor: pointer;
+      font-size: 15px;
+      transition: all 0.3s ease;
+      width: 100%;
+      max-width: 500px;
+      color: #1e40af;
+    }
+
+    input[type="file"]:hover {
+      border-color: #2563eb;
+      background-color: #dbeafe;
+    }
+
+    input[type="file"]::file-selector-button {
+      padding: 10px 20px;
+      background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      margin-right: 12px;
+      font-weight: 600;
+      font-size: 14px;
+      transition: all 0.3s ease;
+      box-shadow: 0 2px 8px rgba(59, 130, 246, 0.3);
+    }
+
+    .selected-files-container {
+      margin: 25px auto;
+      text-align: left;
+      max-width: 600px;
+      background: #f8fafc;
+      border-radius: 12px;
+      padding: 20px;
+      border: 1px solid #e2e8f0;
+      display: none;
+    }
+
+    .selected-files-container.visible {
+      display: block;
+    }
+
+    .selected-files-container h3 {
+      color: #1e40af;
+      font-size: 1.2rem;
+      margin-bottom: 16px;
+      font-weight: 600;
+    }
+
+    .selected-files-container ul {
+      list-style: none;
+      padding: 0;
+    }
+
+    .selected-files-container li {
+      padding: 14px 16px;
+      margin: 8px 0;
+      background: white;
+      border-radius: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border: 1px solid #e2e8f0;
+    }
+
+    .selected-files-container li span {
+      color: #334155;
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .selected-files-container li button {
+      padding: 6px 14px;
+      cursor: pointer;
+      background: #ef4444;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .button-group {
+      display: flex;
+      gap: 15px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .process-button {
+      padding: 16px 40px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+      color: white;
+      border: none;
+      border-radius: 10px;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 14px rgba(59, 130, 246, 0.4);
+      margin-top: 10px;
+    }
+
+    .process-button:disabled {
+      background: #cbd5e1;
+      cursor: not-allowed;
+      box-shadow: none;
+      color: #94a3b8;
+    }
+
+    .clear-button {
+      padding: 16px 40px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      background: white;
+      color: #ef4444;
+      border: 2px solid #ef4444;
+      border-radius: 10px;
+      transition: all 0.3s ease;
+      margin-top: 10px;
+      display: none;
+    }
+
+    .clear-button.visible {
+      display: inline-block;
+    }
+
+    .status-message {
+      margin-top: 25px;
+      font-weight: 600;
+      font-size: 1rem;
+      padding: 12px 20px;
+      border-radius: 8px;
+      display: none;
+    }
+
+    .status-message.visible {
+      display: inline-block;
+    }
+
+    .status-success {
+      color: #059669;
+      background: #d1fae5;
+      border: 1px solid #6ee7b7;
+    }
+
+    .status-error {
+      color: #dc2626;
+      background: #fee2e2;
+      border: 1px solid #fca5a5;
+    }
+
+    .status-processing {
+      color: #2563eb;
+      background: #dbeafe;
+      border: 1px solid #93c5fd;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>CSV File Processor</h1>
+    <p class="description">
+      Upload your CSV file(s) to process them automatically<br/>
+      <strong>Operations:</strong> Standardize date format in Column J • Swap Columns N and O
+    </p>
+    
+    <div class="file-input-wrapper">
+      <input type="file" id="fileInput" accept=".csv" multiple />
+    </div>
+
+    <div id="selectedFiles" class="selected-files-container">
+      <h3>Selected Files (<span id="fileCount">0</span>)</h3>
+      <ul id="fileList"></ul>
+    </div>
+    
+    <div class="button-group">
+      <button id="processBtn" class="process-button" disabled>
+        Process & Download
+      </button>
+      <button id="clearBtn" class="clear-button">
+        Clear All Files
+      </button>
+    </div>
+
+    <div id="statusMessage" class="status-message"></div>
+  </div>
+
+  <!-- Eel JavaScript Bridge - CRITICAL for communication with Python -->
+  <script type="text/javascript" src="/eel.js"></script>
+
+  <script>
+    let selectedFiles = [];
+
+    const fileInput = document.getElementById('fileInput');
+    const selectedFilesContainer = document.getElementById('selectedFiles');
+    const fileList = document.getElementById('fileList');
+    const fileCount = document.getElementById('fileCount');
+    const processBtn = document.getElementById('processBtn');
+    const clearBtn = document.getElementById('clearBtn');
+    const statusMessage = document.getElementById('statusMessage');
+
+    fileInput.addEventListener('change', (e) => {
+      selectedFiles = Array.from(e.target.files);
+      updateUI();
+      clearStatus();
+    });
+
+    function updateUI() {
+      if (selectedFiles.length > 0) {
+        selectedFilesContainer.classList.add('visible');
+        fileCount.textContent = selectedFiles.length;
+        
+        fileList.innerHTML = '';
+        selectedFiles.forEach((file, index) => {
+          const li = document.createElement('li');
+          const span = document.createElement('span');
+          span.textContent = `${file.name} (${(file.size / 1024).toFixed(2)} KB)`;
+          
+          const removeBtn = document.createElement('button');
+          removeBtn.textContent = 'Remove';
+          removeBtn.onclick = () => removeFile(index);
+          
+          li.appendChild(span);
+          li.appendChild(removeBtn);
+          fileList.appendChild(li);
+        });
+
+        processBtn.disabled = false;
+        clearBtn.classList.add('visible');
+      } else {
+        selectedFilesContainer.classList.remove('visible');
+        processBtn.disabled = true;
+        clearBtn.classList.remove('visible');
+      }
+    }
+
+    function removeFile(index) {
+      selectedFiles.splice(index, 1);
+      const dt = new DataTransfer();
+      selectedFiles.forEach(file => dt.items.add(file));
+      fileInput.files = dt.files;
+      updateUI();
+    }
+
+    function readFileAsBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result.split(',')[1]);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function downloadFile(filename, content) {
+      const blob = new Blob([content], { type: 'text/csv' });
+      const url = window.URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      window.URL.revokeObjectURL(url);
+    }
+
+    async function handleUpload() {
+      if (selectedFiles.length === 0) return;
+
+      try {
+        showStatus('Processing...', 'processing');
+        console.log(`Starting to process ${selectedFiles.length} file(s)`);
+
+        // Read all files as base64
+        const filesData = [];
+        for (const file of selectedFiles) {
+          console.log(`Reading file: ${file.name}`);
+          const content = await readFileAsBase64(file);
+          filesData.push({ name: file.name, content: content });
+        }
+
+        console.log('Calling Python backend...');
+        
+        // Call Python function via Eel
+        const result = await eel.process_csv_files(filesData)();
+        
+        console.log('Backend response:', result);
+
+        if (result.success) {
+          // Download each processed file
+          for (const file of result.files) {
+            const decodedContent = atob(file.content);
+            downloadFile(file.name, decodedContent);
+          }
+          showStatus(`✓ Successfully processed ${result.files.length} file(s)!`, 'success');
+        } else {
+          console.error('Processing failed:', result.message);
+          showStatus(`✗ ${result.message}`, 'error');
+        }
+      } catch (error) {
+        console.error('Error details:', error);
+        showStatus(`✗ Error: ${error.message || 'Processing failed. Check console for details.'}`, 'error');
+      }
+    }
+
+    function handleClear() {
+      selectedFiles = [];
+      fileInput.value = '';
+      updateUI();
+      clearStatus();
+    }
+
+    function showStatus(message, type) {
+      statusMessage.textContent = message;
+      statusMessage.className = `status-message visible status-${type}`;
+    }
+
+    function clearStatus() {
+      statusMessage.className = 'status-message';
+    }
+
+    processBtn.addEventListener('click', handleUpload);
+    clearBtn.addEventListener('click', handleClear);
+  </script>
+</body>
+</html>
